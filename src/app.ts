@@ -5,6 +5,7 @@ import express, {
 } from "express";
 
 import cors from "cors";
+import { userRoute } from "./modules/auth/auth.route";
 
 const app: Application = express();
 
@@ -18,6 +19,8 @@ app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.text());
 app.use(express.urlencoded({ extended: true }));
+
+app.use("/api/v1/auth", userRoute);
 
 app.get("/", (req: Request, res: Response) => {
   res.status(200).json({
