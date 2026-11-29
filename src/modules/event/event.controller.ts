@@ -1,7 +1,7 @@
-import { type Request, type Response } from "express";
+import { RequestHandler, type Request, type Response } from "express";
 import { eventService } from "./event.service";
 
-const { createEventIntoDB } = eventService;
+const { createEventIntoDB, getEventSerach } = eventService;
 
 const createEvent = async (req: Request, res: Response) => {
   try {
@@ -22,4 +22,21 @@ const createEvent = async (req: Request, res: Response) => {
   }
 };
 
-export const eventController = { createEvent };
+const getSearch: RequestHandler = async (req, res) => {
+  try {
+    const result = await getEventSerach(req.query.search as string);
+
+    res.status(200).json({
+      success: true,
+      message: "Events retrieved successfully",
+      data: result,
+    });
+  } catch (error: any) {
+    res.status(200).json({
+      success: false,
+      message: "Failed to retrieve events",
+    });
+  }
+};
+
+export const eventController = { createEvent, getSearch };
