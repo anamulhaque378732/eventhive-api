@@ -23,7 +23,7 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use("/api/v1/auth", userRoute);
 
-app.use("/api/v1/", eventRoute);
+app.use("/api/v1/events", eventRoute);
 
 app.get("/", (req: Request, res: Response) => {
   res.status(200).json({

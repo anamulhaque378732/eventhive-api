@@ -1,6 +1,5 @@
 import { pool } from "../../config/db";
 import { EventCreate } from "./event.interface";
-import { Request } from "express";
 
 const createEventIntoDB = async (payload: EventCreate, organizerId: number) => {
   const {
@@ -81,7 +80,47 @@ const getEventSerach = async (search: string) => {
   return result.rows;
 };
 
+const getSingleEvent = async (id: number) => {
+  const result = await pool.query(
+    `
+  SELECT events.* ,
+   users.id AS organizer_id,
+  users.name AS organizer_name,
+  users.email AS organizer_email
+  
+  FROM events 
+  
+   INNER JOIN users
+    ON events.organizer_id = users.id
+  
+  WHERE events.id=$1
+  
+  `,
+    [id],
+  );
+
+  if (result.rows.length === 0) {
+    throw {
+      statusCode: 404,
+      message: "event not found",
+    };
+  }
+
+  const event = result.rows[0];
+  const { organizer_name, organizer_email, ...eventData } = event;
+
+  return {
+    ...eventData,
+    organizer: {
+      id: event.organizer_id,
+      name: event.organizer_name,
+      email: event.organizer_email,
+    },
+  };
+};
+
 export const eventService = {
   createEventIntoDB,
   getEventSerach,
+  getSingleEvent,
 };
