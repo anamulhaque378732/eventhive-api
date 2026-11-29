@@ -1,8 +1,6 @@
 import bcrypt from "bcrypt";
 import { pool } from "../../config/db";
-
-import jwt, { SignOptions } from "jsonwebtoken";
-import config from "../../config/env";
+import { jwtHelpers } from "../../utils/jwtHelpers";
 
 // create user
 
@@ -84,15 +82,9 @@ const loginUserIntoDB = async (payload: {
     };
   }
 
-  const jwtPayload = {
+  const token = jwtHelpers.genaratetoken({
     id: user.rows[0].id,
     role: user.rows[0].role,
-  };
-
-  const token = jwt.sign(jwtPayload, config.JWT_SECRET as string, {
-    expiresIn: (config.JWT_EXPIRES_IN ?? "7d") as NonNullable<
-      SignOptions["expiresIn"]
-    >,
   });
 
   delete user.rows[0].password;
@@ -102,8 +94,6 @@ const loginUserIntoDB = async (payload: {
   delete user.rows[0].updated_at;
 
   return { token, user: user.rows[0] };
-
-  // console.log();
 };
 
 export const authService = {

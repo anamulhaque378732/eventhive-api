@@ -46,8 +46,8 @@ export const database_init = async () => {
                 tickets_booked INT NOT NULL CHECK (tickets_booked > 0),
                 total_price NUMERIC (10,2) NOT NULL,
                 status VARCHAR(50) CHECK(status IN ('confirmed','cancelled')) DEFAULT 'confirmed',
-                 created_at TIMESTAMP DEFAULT NOW(),
-                 updated_at TIMESTAMP DEFAULT NOW()
+                created_at TIMESTAMP DEFAULT NOW(),
+                updated_at TIMESTAMP DEFAULT NOW()
 
 
 
@@ -56,6 +56,6 @@ export const database_init = async () => {
 
     console.log("Dtabase connected Successfully");
   } catch (error: any) {
-    console.log(error.messsgae);
+    console.log(error.message);
   }
 };
