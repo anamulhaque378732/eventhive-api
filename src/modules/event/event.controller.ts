@@ -1,7 +1,8 @@
 import { RequestHandler, type Request, type Response } from "express";
 import { eventService } from "./event.service";
 
-const { createEventIntoDB, getEventSerach, getSingleEvent } = eventService;
+const { createEventIntoDB, getEventSerach, getSingleEvent, updateEvent } =
+  eventService;
 
 const createEvent = async (req: Request, res: Response) => {
   try {
@@ -65,8 +66,28 @@ const getSingleEventByID: RequestHandler = async (req, res) => {
   }
 };
 
+
+
+const updateEventByOrganizer: RequestHandler = async (req, res) => {
+  try {
+    const id = req.params.id;
+    const result = await updateEvent(id as string, req.body);
+    res.status(200).json({
+      success: true,
+      message: "Event updated successfully",
+      data: result,
+    });
+  } catch (error: any) {
+    res.status(500).json({
+      success: false,
+      message: error instanceof Error ? error.message : "Something went wrong",
+    });
+  }
+};
+
 export const eventController = {
   createEvent,
   getSearchAllEvent,
   getSingleEventByID,
+  updateEventByOrganizer
 };

@@ -1,7 +1,10 @@
 import { pool } from "../../config/db";
-import { EventCreate } from "./event.interface";
+import { EventCreateType } from "./event.interface";
 
-const createEventIntoDB = async (payload: EventCreate, organizerId: number) => {
+const createEventIntoDB = async (
+  payload: EventCreateType,
+  organizerId: number,
+) => {
   const {
     title,
     description,
@@ -119,8 +122,40 @@ const getSingleEvent = async (id: number) => {
   };
 };
 
+const updateEvent = async (id: string, payload: Partial<EventCreateType>) => {
+  const { title, description, category, date, location, total_seats, price } =
+    payload;
+
+  const result = await pool.query(
+    `
+  UPDATE events
+              SET title = COALESCE ($1,title ),
+                description  = COALESCE ($2, description ),
+                category  = COALESCE ($3,category ),
+                date = COALESCE ($4, date ),
+                location = COALESCE ($5,location ),
+                total_seat  = COALESCE ($6, total_seat ),
+                price = COALESCE ($7, price )
+            WHERE id=$8 RETURNING *
+  `,
+    [
+      title ?? null,
+      description ?? null,
+      category ?? null,
+      date ?? null,
+      location ?? null,
+      total_seats ?? null,
+      price ?? null,
+      id,
+    ],
+  );
+
+  return result.rows[0];
+};
+
 export const eventService = {
   createEventIntoDB,
   getEventSerach,
   getSingleEvent,
+  updateEvent,
 };

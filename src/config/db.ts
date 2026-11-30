@@ -34,7 +34,6 @@ export const database_init = async () => {
                  created_at TIMESTAMP DEFAULT NOW(),
                  updated_at TIMESTAMP DEFAULT NOW()
         ) 
-  
       `);
 
     await pool.query(`
@@ -48,8 +47,6 @@ export const database_init = async () => {
                 status VARCHAR(50) CHECK(status IN ('confirmed','cancelled')) DEFAULT 'confirmed',
                 created_at TIMESTAMP DEFAULT NOW(),
                 updated_at TIMESTAMP DEFAULT NOW()
-
-
 
     )
   `);

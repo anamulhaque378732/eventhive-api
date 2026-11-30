@@ -32,7 +32,7 @@ const createUserIntoDB = async (payload: any) => {
 
   const result = await pool.query(
     `
-    INSERT INTO users(name,email,password,role) VALUES ($1,$2,$3,$4) RETURNING *
+    INSERT INTO users(name,email,password,role) VALUES ($1,$2,$3, COALESCE ($4,'attendee')) RETURNING *
     `,
     [name, email, hashPassword, role],
   );

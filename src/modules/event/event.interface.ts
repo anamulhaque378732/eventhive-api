@@ -1,4 +1,4 @@
-export interface EventCreate {
+export interface EventCreateType {
   title: string;
   description: string;
   category: string;

@@ -5,13 +5,20 @@ import { Router } from "express";
 
 const router = Router();
 
-const { createEvent, getSearchAllEvent, getSingleEventByID } = eventController;
+const {
+  createEvent,
+  getSearchAllEvent,
+  getSingleEventByID,
+  updateEventByOrganizer,
+} = eventController;
 
 const { verifyToken, authorizedRole } = authMiddleware;
 
-router.post("/events", verifyToken, authorizedRole("organizer"), createEvent);
+router.post("/", verifyToken, authorizedRole("organizer"), createEvent);
 
 router.get("/", getSearchAllEvent);
 router.get("/:id", getSingleEventByID);
+
+router.patch("/:id", verifyToken, updateEventByOrganizer);
 
 export const eventRoute = router;
