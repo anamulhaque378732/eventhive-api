@@ -1,10 +1,15 @@
-import { RequestHandler, type Request, type Response } from "express";
+import {
+  NextFunction,
+  RequestHandler,
+  type Request,
+  type Response,
+} from "express";
 import { eventService } from "./event.service";
 
 const { createEventIntoDB, getEventSerach, getSingleEvent, updateEvent } =
   eventService;
 
-const createEvent = async (req: Request, res: Response) => {
+const createEvent = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const organizerId = req.user!.id;
 
@@ -16,14 +21,15 @@ const createEvent = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (error: any) {
-    res.status(error?.statusCode || 500).json({
-      success: false,
-      message: error.message,
-    });
+    next(error);
   }
 };
 
-const getSearchAllEvent: RequestHandler = async (req, res) => {
+const getSearchAllEvent: RequestHandler = async (
+  req,
+  res,
+  next: NextFunction,
+) => {
   try {
     const result = await getEventSerach(req.query.search as string);
 
@@ -33,14 +39,15 @@ const getSearchAllEvent: RequestHandler = async (req, res) => {
       data: result,
     });
   } catch (error: any) {
-    res.status(200).json({
-      success: false,
-      message: "Failed to retrieve events",
-    });
+    next(error);
   }
 };
 
-const getSingleEventByID: RequestHandler = async (req, res) => {
+const getSingleEventByID: RequestHandler = async (
+  req,
+  res,
+  next: NextFunction,
+) => {
   try {
     const id = Number(req.params.id);
 
@@ -59,16 +66,15 @@ const getSingleEventByID: RequestHandler = async (req, res) => {
       data: result,
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: "event not found",
-    });
+    next(error);
   }
 };
 
-
-
-const updateEventByOrganizer: RequestHandler = async (req, res) => {
+const updateEventByOrganizer: RequestHandler = async (
+  req,
+  res,
+  next: NextFunction,
+) => {
   try {
     const id = req.params.id;
     const result = await updateEvent(id as string, req.body);
@@ -78,10 +84,7 @@ const updateEventByOrganizer: RequestHandler = async (req, res) => {
       data: result,
     });
   } catch (error: any) {
-    res.status(500).json({
-      success: false,
-      message: error instanceof Error ? error.message : "Something went wrong",
-    });
+    next(error);
   }
 };
 
@@ -89,5 +92,5 @@ export const eventController = {
   createEvent,
   getSearchAllEvent,
   getSingleEventByID,
-  updateEventByOrganizer
+  updateEventByOrganizer,
 };

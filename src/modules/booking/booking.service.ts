@@ -1,6 +1,4 @@
-import { isDataView } from "node:util/types";
 import { pool } from "../../config/db";
-import { Result } from "pg";
 
 const createBookingIntoDB = async (
   payload: { event_id: number; tickets_booked: number },
@@ -28,7 +26,7 @@ const createBookingIntoDB = async (
   if (eventInfo.organizer_id === userId) {
     throw {
       statusCode: 403,
-      message: "Forbidden (organizers cannot book their own events)",
+      message: "organizers cannot book their own events",
     };
   }
 
@@ -39,7 +37,7 @@ const createBookingIntoDB = async (
   if (eventInfo.available_seats < tickets_booked) {
     throw {
       statusCode: 400,
-      message: "Bad Request (Sold Out / Insufficient seats)",
+      message: "Sold Out",
     };
   }
 
@@ -75,7 +73,6 @@ const createBookingIntoDB = async (
 const getBookingsForUserIdFromDB = async (userId: string) => {
   const result = await pool.query(
     `
-  
   SELECT 
       bookings.id,
       bookings.tickets_booked,
@@ -162,8 +159,7 @@ const cancelBookingsFromDB = async (bookingId: number, userId: number) => {
   if (new Date(event.rows[0].data) < new Date()) {
     throw {
       statusCode: 400,
-      message:
-        "Bad Request (a booking cannot be cancelled after the event has started)",
+      message: "a booking cannot be cancelled after the event has started",
     };
   }
 

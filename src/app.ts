@@ -8,6 +8,7 @@ import cors from "cors";
 import { userRoute } from "./modules/auth/auth.route";
 import { eventRoute } from "./modules/event/event.route";
 import { bookingRouter } from "./modules/booking/booking.route";
+import globalErrorHnadler from "./middleware/error.middleware";
 
 const app: Application = express();
 
@@ -26,14 +27,15 @@ app.use("/api/v1/auth", userRoute);
 
 app.use("/api/v1/events", eventRoute);
 
-app.use("/api/v1/bookings",bookingRouter)
+app.use("/api/v1/bookings", bookingRouter);
 
-
-app.get("/", (req: Request, res: Response) => {
-  res.status(200).json({
-    success: true,
-    message: "This is root route",
-    author: "Anamul haque",
+app.use((req, res, next) => {
+  next({
+    statusCode: 404,
+    message: `Route not found: ${req.originalUrl}`,
   });
 });
+
+app.use(globalErrorHnadler);
+
 export default app;

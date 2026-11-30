@@ -8,7 +8,7 @@ const verifyToken: RequestHandler = async (req, res, next) => {
   if (!authHeader) {
     res.status(401).json({
       success: false,
-      message: "missing/invalid token",
+      message: "invalid token",
     });
     return;
   }
@@ -21,7 +21,7 @@ const verifyToken: RequestHandler = async (req, res, next) => {
   } catch {
     res.status(401).json({
       success: false,
-      message: "missing/invalid token",
+      message: "invalid token",
     });
   }
 };

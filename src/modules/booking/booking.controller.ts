@@ -1,4 +1,9 @@
-import { RequestHandler, type Request, type Response } from "express";
+import {
+  NextFunction,
+  RequestHandler,
+  type Request,
+  type Response,
+} from "express";
 import { bookingService } from "./booking.service";
 
 const {
@@ -7,7 +12,7 @@ const {
   cancelBookingsFromDB,
 } = bookingService;
 
-const createBooking: RequestHandler = async (req, res) => {
+const createBooking: RequestHandler = async (req, res, next: NextFunction) => {
   try {
     if (!req.user) {
       throw {
@@ -23,14 +28,11 @@ const createBooking: RequestHandler = async (req, res) => {
       data: result,
     });
   } catch (error: any) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
+    next(error);
   }
 };
 
-const getBookings = async (req: Request, res: Response) => {
+const getBookings = async (req: Request, res: Response, next: NextFunction) => {
   try {
     if (!req.user) {
       throw {
@@ -47,14 +49,11 @@ const getBookings = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (error: any) {
-    res.status(200).json({
-      success: false,
-      message: error.message,
-    });
+    next(error);
   }
 };
 
-const cancelBooking: RequestHandler = async (req, res) => {
+const cancelBooking: RequestHandler = async (req, res, next: NextFunction) => {
   try {
     if (!req.user) {
       throw {
@@ -80,10 +79,7 @@ const cancelBooking: RequestHandler = async (req, res) => {
       data: result,
     });
   } catch (error: any) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
+    next(error);
   }
 };
 

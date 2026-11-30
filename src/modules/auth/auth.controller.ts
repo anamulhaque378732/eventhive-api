@@ -1,9 +1,9 @@
 import { authService } from "./auth.service";
-import { type Request, type Response } from "express";
+import { NextFunction, type Request, type Response } from "express";
 
 const { createUserIntoDB, loginUserIntoDB } = authService;
 
-const createUser = async (req: Request, res: Response) => {
+const createUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const result = await createUserIntoDB(req.body);
 
@@ -13,14 +13,11 @@ const createUser = async (req: Request, res: Response) => {
       data: result.rows[0],
     });
   } catch (error: any) {
-    res.status(201).json({
-      success: false,
-      message: error.message,
-    });
+    next(error);
   }
 };
 
-const loginUser = async (req: Request, res: Response) => {
+const loginUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const result = await loginUserIntoDB(req.body);
     res.status(200).json({
@@ -29,10 +26,7 @@ const loginUser = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (error: any) {
-    res.status(201).json({
-      success: false,
-      message: error.message,
-    });
+    next(error);
   }
 };
 
