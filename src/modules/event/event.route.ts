@@ -19,6 +19,11 @@ router.post("/", verifyToken, authorizedRole("organizer"), createEvent);
 router.get("/", getSearchAllEvent);
 router.get("/:id", getSingleEventByID);
 
-router.patch("/:id", verifyToken, updateEventByOrganizer);
+router.patch(
+  "/:id",
+  verifyToken,
+  authorizedRole("organizer"),
+  updateEventByOrganizer,
+);
 
 export const eventRoute = router;

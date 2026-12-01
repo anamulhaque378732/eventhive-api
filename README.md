@@ -4,15 +4,16 @@ A RESTful Event Management API built with Node.js, Express.js, TypeScript, and P
 
 This application provides APIs for user authentication, event management, ticket booking, and booking cancellation. It follows a modular architecture to keep the codebase organized, maintainable, and scalable.
 
+- --------------------------------------------------------------------------
 
 **github link** - https://github.com/anamulhaque378732/eventhive-api
 
-**Interview vedio link** - 
+**Interview video link** () - 
 
-**Backend deploy link** -
+**Backend deploy link** () -
 
 
-
+- ---------------------------------------------------------------------
 
 ## Technologies Used:
 
@@ -26,6 +27,7 @@ This application provides APIs for user authentication, event management, ticket
 - **dotenv** -  Environment variable management.
 - **CORS** - Cross-Origin Resource Sharing.
 
+- --------------------------------------------------------
 
 ## Key Features
 
@@ -41,6 +43,7 @@ This application provides APIs for user authentication, event management, ticket
 - Booking ownership verification.
 - Centralized global error handling.
 
+- ----------------------------------------------------------------------
  
 ## Project Architecture
 
@@ -56,6 +59,7 @@ Each module contains its own routes, controllers, services, and interfaces.
 
 This structure improves code organization, maintainability, and scalability.
 
+- --------------------------------------------------------------------------
 
 ## Folder Structure
 
@@ -86,12 +90,13 @@ eventhive-api/
 │   │   ├── globalErrorHandler.ts
 │   │   └── validateRequest.ts
 │   │
-│   ├── helpers/
-│   │   └── zodValidation.ts
+│   ├── utils/
+│   │   └── jwtHelpers.ts
+│   │   └── express.d.ts
 │   │
 │   ├── config/
-│   │   ├── index.ts
-│   │   └── database.ts
+│   │   ├── db.ts
+│   │   └── env.ts
 │   │
 │   ├── app.ts
 │   └── server.ts
@@ -103,8 +108,10 @@ eventhive-api/
 ├── tsconfig.json
 └── README.md
 
+- -------------------------------------------------------------------------
 
 ## Installation and Setup
+
  1. Clone the repository : git clone https://github.com/anamulhaque378732/eventhive-api
 
 2. Navigate to the project directory: cd eventhive-api
@@ -116,6 +123,7 @@ eventhive-api/
 
  5. Start the development server: npm run dev
 
+- -----------------------------------------------------------------------------
 
  ## Environment Variables
 
@@ -129,6 +137,7 @@ Create a .env file in the root directory.
 
 - JWT_EXPIRES_IN=7d
 
+- --------------------------------------------------------------------------
 
 ## Available Scripts
 
@@ -139,13 +148,38 @@ Create a .env file in the root directory.
   npm run build  --->         Build the TypeScript project 
   npm start      --->         Start the production server 
 
- 
+- --------------------------------------------------------------------------
 
 
+ ## API Endpoints
 
+### Authentication
 
+| Method | Endpoint | Description | Access |
+|--------|----------|-------------|---------|
+| POST | `/api/v1/auth/register` | Register a new user | Public |
+| POST | `/api/v1/auth/login` | Login user | Public |
 
+### Events
 
+| Method | Endpoint | Description | Access |
+|--------|----------|-------------|---------|
+| POST | `/api/v1/events` | Create an event | Organizer |
+| GET | `/api/v1/events` | Get all events | Public |
+| GET | `/api/v1/events/:id` | Get event details | Public |
+| PATCH | `/api/v1/events/:id` | Update an event | Organizer |
+| DELETE | `/api/v1/events/:id` | Delete an event | Organizer |
+
+### Bookings
+
+| Method | Endpoint | Description | Access |
+|--------|----------|-------------|---------|
+
+| POST | `/api/v1/bookings` | Book event tickets | Authenticated |
+| GET | `/api/v1/bookings` | Get bookings | Authenticated |
+| PATCH | `/api/v1/bookings/:id/cancel` | Cancel a booking | Booking owner |
+
+ - --------------------------------------------------------------------------------
 
 ## Error Handling
 
@@ -161,6 +195,7 @@ It handles:
 
 All errors are returned in a consistent JSON response format with appropriate HTTP status codes.
 
+- ----------------------------------------------------------------------------------------
 
 
   

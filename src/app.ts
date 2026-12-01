@@ -1,8 +1,4 @@
-import express, {
-  type Application,
-  type Request,
-  type Response,
-} from "express";
+import express, { type Application } from "express";
 
 import cors from "cors";
 import { userRoute } from "./modules/auth/auth.route";

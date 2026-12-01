@@ -31,7 +31,7 @@ const authorizedRole = (...roles: string[]) => {
     if (!req.user || !roles.includes(req.user.role)) {
       return res.status(403).json({
         success: false,
-        message: "caller is not an organizer",
+        message: "not the owner",
       });
     }
     next();

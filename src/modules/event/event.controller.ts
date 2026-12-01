@@ -6,7 +6,7 @@ import {
 } from "express";
 import { eventService } from "./event.service";
 
-const { createEventIntoDB, getEventSerach, getSingleEvent, updateEvent } =
+const { createEventIntoDB, getEventSerach, getSingleEvent, updateEventIntoDB } =
   eventService;
 
 const createEvent = async (req: Request, res: Response, next: NextFunction) => {
@@ -76,8 +76,9 @@ const updateEventByOrganizer: RequestHandler = async (
   next: NextFunction,
 ) => {
   try {
-    const id = req.params.id;
-    const result = await updateEvent(id as string, req.body);
+    const eventId = Number(req.params.id);
+    const userId = req.user!.id;
+    const result = await updateEventIntoDB(eventId, userId, req.body);
     res.status(200).json({
       success: true,
       message: "Event updated successfully",

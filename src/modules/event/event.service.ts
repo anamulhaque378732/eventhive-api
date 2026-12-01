@@ -122,9 +122,83 @@ const getSingleEvent = async (id: number) => {
   };
 };
 
-const updateEvent = async (id: string, payload: Partial<EventCreateType>) => {
-  const { title, description, category, date, location, total_seats, price } =
-    payload;
+const updateEventIntoDB = async (
+  eventId: number,
+  userId: number,
+  payload: Partial<EventCreateType>,
+) => {
+  if (Object.keys(payload).length === 0) {
+    throw {
+      statusCode: 400,
+      message: "empty body",
+    };
+  }
+
+  const findEvent = await pool.query(
+    `
+  SELECT * FROM events
+  WHERE id =$1
+
+  `,
+    [eventId],
+  );
+  if (findEvent.rows.length === 0) {
+    throw {
+      statusCode: 404,
+      message: "event not found",
+    };
+  }
+
+  const event = findEvent.rows[0];
+
+  if (Number(event.organizer_id) !== Number(userId)) {
+    throw {
+      statusCode: 403,
+      message: "not the owner",
+    };
+  }
+
+  const {
+    title,
+    description,
+    category,
+    date,
+    location,
+    total_seats,
+    price,
+  } = payload;
+
+  let availableSeats;
+  if (total_seats !== undefined) {
+    const sellingResult = await pool.query(
+      `
+      SELECT COALESCE(SUM(tickets_booked),0)AS sold
+      FROM bookings 
+      WHERE event_id =$1
+      AND status ='confirmed'
+      
+      `,
+      [eventId],
+    );
+    const sold = Number(sellingResult.rows[0].sold);
+    if (total_seats < sold) {
+      throw {
+        statusCode: 400,
+        message: "total_seats below tickets sold",
+      };
+    }
+
+    availableSeats = total_seats - sold;
+
+    await pool.query(
+      `
+    UPDATE events
+    SET available_seats = $1
+    WHERE id = $2
+    `,
+      [availableSeats, eventId],
+    );
+  }
 
   const result = await pool.query(
     `
@@ -134,9 +208,10 @@ const updateEvent = async (id: string, payload: Partial<EventCreateType>) => {
                 category  = COALESCE ($3,category ),
                 date = COALESCE ($4, date ),
                 location = COALESCE ($5,location ),
-                total_seat  = COALESCE ($6, total_seat ),
-                price = COALESCE ($7, price )
-            WHERE id=$8 RETURNING *
+                total_seats  = COALESCE ($6, total_seats ),
+                available_seats  = COALESCE ($7,  available_seats),
+                price = COALESCE ($8, price )
+            WHERE id=$9 RETURNING *
   `,
     [
       title ?? null,
@@ -145,8 +220,9 @@ const updateEvent = async (id: string, payload: Partial<EventCreateType>) => {
       date ?? null,
       location ?? null,
       total_seats ?? null,
+      availableSeats,
       price ?? null,
-      id,
+      eventId,
     ],
   );
 
@@ -157,5 +233,5 @@ export const eventService = {
   createEventIntoDB,
   getEventSerach,
   getSingleEvent,
-  updateEvent,
+  updateEventIntoDB,
 };
