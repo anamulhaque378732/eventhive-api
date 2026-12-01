@@ -19,25 +19,66 @@ const createBookingIntoDB = async (
     throw {
       statusCode: 404,
       message: "Not Found",
+      errors: [
+        {
+          field: "event",
+          message: "event not found",
+        },
+      ],
     };
   }
+
+  if (tickets_booked <= 0) {
+    throw {
+      statusCode: 400,
+      message: "Validation Error",
+      errors: [
+        {
+          field: "tickets_booked",
+          message: "Tickets booked must be at least 1",
+        },
+      ],
+    };
+  }
+
   const eventInfo = event.rows[0];
 
   if (eventInfo.organizer_id === userId) {
     throw {
       statusCode: 403,
-      message: "organizers cannot book their own events",
+      message: "Forbidden",
+      errors: [
+        {
+          field: "organizer_id",
+          message: "organizers cannot book their own events",
+        },
+      ],
     };
   }
 
   if (new Date(eventInfo.date) < new Date()) {
-    throw { statusCode: 403, message: "Bad Request" };
+    throw {
+      statusCode: 400,
+      message: "validation Error",
+      errors: [
+        {
+          field: "date",
+          message: "event already passed",
+        },
+      ],
+    };
   }
 
   if (eventInfo.available_seats < tickets_booked) {
     throw {
       statusCode: 400,
-      message: "Sold Out",
+      message: "Bad Request",
+      errors: [
+        {
+          field: "available_seats",
+          message: "Sold Out",
+        },
+      ],
     };
   }
 
@@ -60,9 +101,6 @@ const createBookingIntoDB = async (
     VALUES ($1, $2, $3, $4)
     
     RETURNING *
-    
-    
-    
     `,
     [event_id, userId, tickets_booked, total_price],
   );
@@ -117,9 +155,7 @@ const getBookingsForUserIdFromDB = async (userId: string) => {
 const cancelBookingsFromDB = async (bookingId: number, userId: number) => {
   const booking = await pool.query(
     `
-  
   SELECT * FROM bookings WHERE id =$1
-
 
   `,
     [bookingId],
@@ -129,6 +165,12 @@ const cancelBookingsFromDB = async (bookingId: number, userId: number) => {
     throw {
       statusCode: 404,
       message: "Not Found",
+      errors: [
+        {
+          field: "booking",
+          message: "booking not found",
+        },
+      ],
     };
   }
 
@@ -137,7 +179,13 @@ const cancelBookingsFromDB = async (bookingId: number, userId: number) => {
   if (bookinginfo.attendee_id !== userId) {
     throw {
       statusCode: 403,
-      message: "orbidden",
+      message: "Forbidden",
+      errors: [
+        {
+          field: "attendee_id",
+          message: "booking belongs to another user",
+        },
+      ],
     };
   }
 
@@ -145,6 +193,12 @@ const cancelBookingsFromDB = async (bookingId: number, userId: number) => {
     throw {
       statusCode: 409,
       message: "Conflict",
+      errors: [
+        {
+          field: "status",
+          message: "already cancelled",
+        },
+      ],
     };
   }
 
@@ -159,7 +213,13 @@ const cancelBookingsFromDB = async (bookingId: number, userId: number) => {
   if (new Date(event.rows[0].data) < new Date()) {
     throw {
       statusCode: 400,
-      message: "a booking cannot be cancelled after the event has started",
+      message: "Bad Request",
+      errors: [
+        {
+          field: "date",
+          message: "event already passed",
+        },
+      ],
     };
   }
 

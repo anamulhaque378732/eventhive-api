@@ -30,6 +30,9 @@ const createEventIntoDB = async (
     const error = {
       statusCode: 400,
       message: "validation failure",
+      errors: [
+        { field: "event", message: "Required fields are missing or invalid" },
+      ],
     };
     throw error;
   }
@@ -40,15 +43,15 @@ const createEventIntoDB = async (
     `
     
     INSERT INTO events (
-     title, 
-     description,
+      title, 
+      description,
       category,
-       date,
-        location,
-         total_seats,
-         available_seats,
-          price,
-          organizer_id
+      date,
+      location,
+      total_seats,
+      available_seats,
+      price,
+      organizer_id
     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8, $9) 
      RETURNING *
     `,
@@ -106,6 +109,12 @@ const getSingleEvent = async (id: number) => {
     throw {
       statusCode: 404,
       message: "event not found",
+      errors: [
+        {
+          field: "event",
+          message: "event not found",
+        },
+      ],
     };
   }
 
@@ -130,7 +139,13 @@ const updateEventIntoDB = async (
   if (Object.keys(payload).length === 0) {
     throw {
       statusCode: 400,
-      message: "empty body",
+      message: "Bad Request",
+      errors: [
+        {
+          field: "event",
+          message: "empty body",
+        },
+      ],
     };
   }
 
@@ -145,7 +160,13 @@ const updateEventIntoDB = async (
   if (findEvent.rows.length === 0) {
     throw {
       statusCode: 404,
-      message: "event not found",
+      message: "Not found",
+      errors: [
+        {
+          field: "event",
+          message: "event not found",
+        },
+      ],
     };
   }
 
@@ -154,19 +175,18 @@ const updateEventIntoDB = async (
   if (Number(event.organizer_id) !== Number(userId)) {
     throw {
       statusCode: 403,
-      message: "not the owner",
+      message: "Forbidden",
+      errors: [
+        {
+          field: "organizer_id",
+          message: "not the owner",
+        },
+      ],
     };
   }
 
-  const {
-    title,
-    description,
-    category,
-    date,
-    location,
-    total_seats,
-    price,
-  } = payload;
+  const { title, description, category, date, location, total_seats, price } =
+    payload;
 
   let availableSeats;
   if (total_seats !== undefined) {
@@ -184,7 +204,13 @@ const updateEventIntoDB = async (
     if (total_seats < sold) {
       throw {
         statusCode: 400,
-        message: "total_seats below tickets sold",
+        message: "Bad Request",
+        errors: [
+          {
+            field: "total_seats",
+            message: "below tickets sold",
+          },
+        ],
       };
     }
 
@@ -229,9 +255,77 @@ const updateEventIntoDB = async (
   return result.rows[0];
 };
 
+const deleteEventIntoDB = async (eventId: number, userId: number) => {
+  const event = await pool.query(
+    `
+  DELETE FROM events WHERE id =$1
+  
+  `,
+    [eventId],
+  );
+
+  if (event.rows[0].lenngth === 0) {
+    throw {
+      statusCode: 404,
+      message: "Not found",
+      errors: [
+        {
+          field: "event",
+          message: "event not found",
+        },
+      ],
+    };
+  }
+  if (event.rows[0].organizer_id !== userId) {
+    throw {
+      statusCode: 403,
+      message: "Forbidden",
+      errors: [
+        {
+          field: "organizer_id",
+          message: "not the owner",
+        },
+      ],
+    };
+  }
+
+  const bookings = await pool.query(
+    `
+    SELECT id FROM bookings
+    WHERE event_id =$1
+    AND status ='confirmed'
+    `,
+    [eventId],
+  );
+
+  if (bookings.rows.length > 0) {
+    throw {
+      statusCode: 400,
+      message: "Bad Request",
+      errors: [
+        {
+          field: "status",
+          message: "event has confirmed bookings",
+        },
+      ],
+    };
+  }
+
+  await pool.query(
+    `
+    DELETE FROM events 
+    WHERE id = $1
+    
+    `,
+    [eventId],
+  );
+  return null;
+};
+
 export const eventService = {
   createEventIntoDB,
   getEventSerach,
   getSingleEvent,
   updateEventIntoDB,
+  deleteEventIntoDB,
 };

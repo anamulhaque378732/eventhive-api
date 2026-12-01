@@ -9,11 +9,12 @@ const globalErrorHnadler = (
   let statuscode = error.statusCode ?? 500;
 
   let message = error.message ?? "Internal server error";
-  let errorDetails = error;
+  let errors = error.errors ?? [];
 
   res.status(statuscode).send({
+    success: false,
     message: message,
-    error: errorDetails,
+    ...(errors.length > 0 && { errors }),
   });
 };
 

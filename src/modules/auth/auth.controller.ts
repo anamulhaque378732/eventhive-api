@@ -1,3 +1,4 @@
+import sendResponse from "../../utils/sendResponse";
 import { authService } from "./auth.service";
 import { NextFunction, type Request, type Response } from "express";
 
@@ -7,7 +8,8 @@ const createUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const result = await createUserIntoDB(req.body);
 
-    res.status(201).json({
+    sendResponse(res, {
+      statusCode: 201,
       success: true,
       message: "User registered successfully",
       data: result.rows[0],
@@ -20,7 +22,9 @@ const createUser = async (req: Request, res: Response, next: NextFunction) => {
 const loginUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const result = await loginUserIntoDB(req.body);
-    res.status(200).json({
+
+    sendResponse(res, {
+      statusCode: 200,
       success: true,
       message: "Login successfully",
       data: result,

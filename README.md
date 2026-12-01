@@ -175,7 +175,6 @@ Create a .env file in the root directory.
 
 | Method | Endpoint | Description | Access |
 |--------|----------|-------------|---------|
-
 | POST | `/api/v1/bookings` | Book event tickets | Authenticated |
 | GET | `/api/v1/bookings` | Get bookings | Authenticated |
 | PATCH | `/api/v1/bookings/:id/cancel` | Cancel a booking | Booking owner |

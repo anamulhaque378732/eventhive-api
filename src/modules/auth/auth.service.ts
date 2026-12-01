@@ -11,6 +11,12 @@ const createUserIntoDB = async (payload: any) => {
     throw {
       statusCode: 400,
       message: "validation failure",
+      errors: [
+        {
+          field: "name, email, password",
+          message: "Name, Email and password is required",
+        },
+      ],
     };
   }
 
@@ -24,7 +30,13 @@ const createUserIntoDB = async (payload: any) => {
   if (user.rows.length > 0) {
     throw {
       statusCode: 409,
-      message: "email already registered",
+      message: "Conflict",
+      errors: [
+        {
+          field: "email",
+          message: "email already registered",
+        },
+      ],
     };
   }
 
@@ -54,6 +66,12 @@ const loginUserIntoDB = async (payload: {
     throw {
       statusCode: 400,
       message: "validation failure",
+      errors: [
+        {
+          field: "email, password",
+          message: "email and password is required",
+        },
+      ],
     };
   }
 
@@ -67,7 +85,13 @@ const loginUserIntoDB = async (payload: {
   if (user.rows.length === 0) {
     throw {
       statusCode: 401,
-      message: "invalid email or password",
+      message: "Unauthorized",
+      errors: [
+        {
+          field: "email, passowrd",
+          message: "invalid email or password",
+        },
+      ],
     };
   }
   const validatePassword = await bcrypt.compare(
@@ -78,7 +102,13 @@ const loginUserIntoDB = async (payload: {
   if (!validatePassword) {
     throw {
       statusCode: 401,
-      message: "invalid email or password",
+      message: "Unauthorized",
+      errors: [
+        {
+          field: "email, passowrd",
+          message: "invalid email or password",
+        },
+      ],
     };
   }
 

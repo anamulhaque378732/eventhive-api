@@ -5,17 +5,23 @@ import {
   type Response,
 } from "express";
 import { eventService } from "./event.service";
+import sendResponse from "../../utils/sendResponse";
 
-const { createEventIntoDB, getEventSerach, getSingleEvent, updateEventIntoDB } =
-  eventService;
+const {
+  createEventIntoDB,
+  getEventSerach,
+  getSingleEvent,
+  updateEventIntoDB,
+  deleteEventIntoDB,
+} = eventService;
 
 const createEvent = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const organizerId = req.user!.id;
 
     const result = await createEventIntoDB(req.body, organizerId);
-
-    res.status(201).json({
+    sendResponse(res, {
+      statusCode: 201,
       success: true,
       message: "Event created successfully",
       data: result,
@@ -33,7 +39,8 @@ const getSearchAllEvent: RequestHandler = async (
   try {
     const result = await getEventSerach(req.query.search as string);
 
-    res.status(200).json({
+    sendResponse(res, {
+      statusCode: 200,
       success: true,
       message: "Events retrieved successfully",
       data: result,
@@ -52,15 +59,21 @@ const getSingleEventByID: RequestHandler = async (
     const id = Number(req.params.id);
 
     if (!Number.isInteger(id) || id <= 0) {
-      return res.status(400).json({
-        success: false,
-        message: "invalid id",
-      });
+      throw {
+        statusCode: 400,
+        message: "Bad Request",
+        errors: [
+          {
+            field: "id",
+            message: "invalid id",
+          },
+        ],
+      };
     }
 
     const result = await getSingleEvent(id);
-
-    res.status(200).json({
+    sendResponse(res, {
+      statusCode: 200,
       success: true,
       message: "Event retrieved successfully",
       data: result,
@@ -89,9 +102,39 @@ const updateEventByOrganizer: RequestHandler = async (
   }
 };
 
+const deleteEvent: RequestHandler = async (req, res, next) => {
+  try {
+    const eventId = Number(req.params.id);
+    const userId = req.user?.id;
+
+    if (!userId) {
+      throw {
+        statusCode: 401,
+        message: "Bad Request",
+        errors: [
+          {
+            field: "id",
+            message: "not the owner",
+          },
+        ],
+      };
+    }
+    await deleteEventIntoDB(eventId, userId);
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Event deleted successfully",
+      data: null,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const eventController = {
   createEvent,
   getSearchAllEvent,
   getSingleEventByID,
   updateEventByOrganizer,
+  deleteEvent,
 };
