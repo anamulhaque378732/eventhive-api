@@ -64,6 +64,7 @@ This structure improves code organization, maintainability, and scalability.
 ## Folder Structure
 
 
+``` text
 eventhive-api/
 │
 ├── src/
@@ -107,7 +108,7 @@ eventhive-api/
 ├── package-lock.json
 ├── tsconfig.json
 └── README.md
-
+```
 - -------------------------------------------------------------------------
 
 ## Installation and Setup
