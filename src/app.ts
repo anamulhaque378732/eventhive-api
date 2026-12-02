@@ -25,6 +25,10 @@ app.use("/api/v1/events", eventRoute);
 
 app.use("/api/v1/bookings", bookingRouter);
 
+app.get("/", (req, res) => {
+  res.send({ message: "Hello World" });
+});
+
 app.use((req, res, next) => {
   next({
     statusCode: 404,
