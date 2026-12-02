@@ -8,9 +8,9 @@ This application provides APIs for user authentication, event management, ticket
 
 **github link** - https://github.com/anamulhaque378732/eventhive-api
 
-**Interview video link** () -
+**Interview video link** () - https://drive.google.com/drive/folders/1GZfM-Blt1VptaIgFmDGXA2erl0-XKLqn
 
-**Backend deploy link** () -
+**Backend deploy link** () - https://eventhive-api-sepia-six.vercel.app
 
 ---
 
