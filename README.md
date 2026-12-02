@@ -4,30 +4,29 @@ A RESTful Event Management API built with Node.js, Express.js, TypeScript, and P
 
 This application provides APIs for user authentication, event management, ticket booking, and booking cancellation. It follows a modular architecture to keep the codebase organized, maintainable, and scalable.
 
-- --------------------------------------------------------------------------
+---
 
 **github link** - https://github.com/anamulhaque378732/eventhive-api
 
-**Interview video link** () - 
+**Interview video link** () -
 
 **Backend deploy link** () -
 
-
-- ---------------------------------------------------------------------
+---
 
 ## Technologies Used:
 
 - **Node.js** - JavaScript runtime environment.
 - **Express.js** - Backend web framework.
-- **TypeScript** -  Static type checking.
+- **TypeScript** - Static type checking.
 - **PostgreSQL** - Relational database.
 - **Neon DB** - Cloud-hosted PostgreSQL database.
-- **bcrypt** -  Password hashing.
-- **jsonwebtoken** -  Authentication and authorization.
-- **dotenv** -  Environment variable management.
+- **bcrypt** - Password hashing.
+- **jsonwebtoken** - Authentication and authorization.
+- **dotenv** - Environment variable management.
 - **CORS** - Cross-Origin Resource Sharing.
 
-- --------------------------------------------------------
+---
 
 ## Key Features
 
@@ -43,8 +42,8 @@ This application provides APIs for user authentication, event management, ticket
 - Booking ownership verification.
 - Centralized global error handling.
 
-- ----------------------------------------------------------------------
- 
+---
+
 ## Project Architecture
 
 This project follows a modular architecture to organize application features into separate modules.
@@ -59,12 +58,11 @@ Each module contains its own routes, controllers, services, and interfaces.
 
 This structure improves code organization, maintainability, and scalability.
 
-- --------------------------------------------------------------------------
+---
 
 ## Folder Structure
 
-
-``` text
+```text
 eventhive-api/
 │
 ├── src/
@@ -109,24 +107,25 @@ eventhive-api/
 ├── tsconfig.json
 └── README.md
 ```
-- -------------------------------------------------------------------------
+
+---
 
 ## Installation and Setup
 
- 1. Clone the repository : git clone https://github.com/anamulhaque378732/eventhive-api
+1. Clone the repository : git clone https://github.com/anamulhaque378732/eventhive-api
 
 2. Navigate to the project directory: cd eventhive-api
 
 3. Install dependencie : npm install
 
 4. Configure environment variables
-    - Create a .env file in the project root directory and add the required environment variables.
+   - Create a .env file in the project root directory and add the required environment variables.
 
- 5. Start the development server: npm run dev
+5. Start the development server: npm run dev
 
-- -----------------------------------------------------------------------------
+---
 
- ## Environment Variables
+## Environment Variables
 
 Create a .env file in the root directory.
 
@@ -138,48 +137,47 @@ Create a .env file in the root directory.
 
 - JWT_EXPIRES_IN=7d
 
-- --------------------------------------------------------------------------
+---
 
 ## Available Scripts
 
-   Command       --->         Description 
+Command ---> Description
 
-  npm install    --->         Install project dependencies 
-  npm run dev    --->         Start the development server 
-  npm run build  --->         Build the TypeScript project 
-  npm start      --->         Start the production server 
+npm install ---> Install project dependencies
+npm run dev ---> Start the development server
+npm run build ---> Build the TypeScript project
+npm start ---> Start the production server
 
-- --------------------------------------------------------------------------
+---
 
-
- ## API Endpoints
+## API Endpoints
 
 ### Authentication
 
-| Method | Endpoint | Description | Access |
-|--------|----------|-------------|---------|
-| POST | `/api/v1/auth/register` | Register a new user | Public |
-| POST | `/api/v1/auth/login` | Login user | Public |
+| Method | Endpoint                | Description         | Access |
+| ------ | ----------------------- | ------------------- | ------ |
+| POST   | `/api/v1/auth/register` | Register a new user | Public |
+| POST   | `/api/v1/auth/login`    | Login user          | Public |
 
 ### Events
 
-| Method | Endpoint | Description | Access |
-|--------|----------|-------------|---------|
-| POST | `/api/v1/events` | Create an event | Organizer |
-| GET | `/api/v1/events` | Get all events | Public |
-| GET | `/api/v1/events/:id` | Get event details | Public |
-| PATCH | `/api/v1/events/:id` | Update an event | Organizer |
-| DELETE | `/api/v1/events/:id` | Delete an event | Organizer |
+| Method | Endpoint             | Description       | Access    |
+| ------ | -------------------- | ----------------- | --------- |
+| POST   | `/api/v1/events`     | Create an event   | Organizer |
+| GET    | `/api/v1/events`     | Get all events    | Public    |
+| GET    | `/api/v1/events/:id` | Get event details | Public    |
+| PATCH  | `/api/v1/events/:id` | Update an event   | Organizer |
+| DELETE | `/api/v1/events/:id` | Delete an event   | Organizer |
 
 ### Bookings
 
-| Method | Endpoint | Description | Access |
-|--------|----------|-------------|---------|
-| POST | `/api/v1/bookings` | Book event tickets | Authenticated |
-| GET | `/api/v1/bookings` | Get bookings | Authenticated |
-| PATCH | `/api/v1/bookings/:id/cancel` | Cancel a booking | Booking owner |
+| Method | Endpoint                      | Description        | Access        |
+| ------ | ----------------------------- | ------------------ | ------------- |
+| POST   | `/api/v1/bookings`            | Book event tickets | Authenticated |
+| GET    | `/api/v1/bookings`            | Get bookings       | Authenticated |
+| PATCH  | `/api/v1/bookings/:id/cancel` | Cancel a booking   | Booking owner |
 
- - --------------------------------------------------------------------------------
+---
 
 ## Error Handling
 
@@ -195,10 +193,7 @@ It handles:
 
 All errors are returned in a consistent JSON response format with appropriate HTTP status codes.
 
-- ----------------------------------------------------------------------------------------
-
-
-  
+---
 
 ## Database
 
@@ -213,6 +208,3 @@ Database operations include:
 - Ticket booking.
 - Booking status management.
 - Relational data management using foreign keys.
-
-
-

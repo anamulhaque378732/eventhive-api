@@ -6,6 +6,7 @@ import {
 } from "express";
 import { eventService } from "./event.service";
 import sendResponse from "../../utils/sendResponse";
+import AppError from "../../utils/AppError";
 
 const {
   createEventIntoDB,
@@ -59,16 +60,12 @@ const getSingleEventByID: RequestHandler = async (
     const id = Number(req.params.id);
 
     if (!Number.isInteger(id) || id <= 0) {
-      throw {
-        statusCode: 400,
-        message: "Bad Request",
-        errors: [
-          {
-            field: "id",
-            message: "invalid id",
-          },
-        ],
-      };
+      throw new AppError(400, "Bad Request", [
+        {
+          field: "id",
+          message: "invalid id",
+        },
+      ]);
     }
 
     const result = await getSingleEvent(id);
@@ -108,16 +105,12 @@ const deleteEvent: RequestHandler = async (req, res, next) => {
     const userId = req.user?.id;
 
     if (!userId) {
-      throw {
-        statusCode: 401,
-        message: "Bad Request",
-        errors: [
-          {
-            field: "id",
-            message: "not the owner",
-          },
-        ],
-      };
+      throw new AppError(401, "Unauthorized", [
+        {
+          field: "id",
+          message: "not the owner",
+        },
+      ]);
     }
     await deleteEventIntoDB(eventId, userId);
     sendResponse(res, {

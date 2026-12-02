@@ -1,4 +1,5 @@
 import { pool } from "../../config/db";
+import AppError from "../../utils/AppError";
 
 const createBookingIntoDB = async (
   payload: { event_id: number; tickets_booked: number },
@@ -16,83 +17,73 @@ const createBookingIntoDB = async (
   );
 
   if (event.rows.length === 0) {
-    throw {
-      statusCode: 404,
-      message: "Not Found",
-      errors: [
-        {
-          field: "event",
-          message: "event not found",
-        },
-      ],
-    };
+    throw new AppError(404, "Not Found", [
+      {
+        field: "event",
+        message: "event not found",
+      },
+    ]);
   }
 
-  if (tickets_booked <= 0) {
-    throw {
-      statusCode: 400,
-      message: "Validation Error",
-      errors: [
-        {
-          field: "tickets_booked",
-          message: "Tickets booked must be at least 1",
-        },
-      ],
-    };
+  if (!Number.isInteger(tickets_booked) || tickets_booked <= 0) {
+    throw new AppError(400, "Validation Error", [
+      {
+        field: "tickets_booked",
+        message: "Tickets booked must be at least 1",
+      },
+    ]);
   }
 
   const eventInfo = event.rows[0];
 
-  if (eventInfo.organizer_id === userId) {
-    throw {
-      statusCode: 403,
-      message: "Forbidden",
-      errors: [
-        {
-          field: "organizer_id",
-          message: "organizers cannot book their own events",
-        },
-      ],
-    };
+  if (Number(eventInfo.organizer_id) === Number(userId)) {
+    throw new AppError(403, "Forbidden", [
+      {
+        field: "organizer_id",
+        message: "organizers cannot book their own events",
+      },
+    ]);
   }
 
   if (new Date(eventInfo.date) < new Date()) {
-    throw {
-      statusCode: 400,
-      message: "validation Error",
-      errors: [
-        {
-          field: "date",
-          message: "event already passed",
-        },
-      ],
-    };
+    throw new AppError(400, "validation Error", [
+      {
+        field: "date",
+        message: "event date already passed",
+      },
+    ]);
   }
 
   if (eventInfo.available_seats < tickets_booked) {
-    throw {
-      statusCode: 400,
-      message: "Bad Request",
-      errors: [
-        {
-          field: "available_seats",
-          message: "Sold Out",
-        },
-      ],
-    };
+    throw new AppError(400, "Bad Request", [
+      {
+        field: "available_seats",
+        message: "Sold Out",
+      },
+    ]);
   }
 
   const total_price = eventInfo.price * tickets_booked;
 
-  await pool.query(
+  const updateSeats = await pool.query(
     `
   UPDATE events 
   SET available_seats = available_seats - $1
-  WHERE id=$2
+  WHERE id =$2 AND available_seats >=$1
+  RETURNING *
   
   `,
     [tickets_booked, event_id],
   );
+
+  if (updateSeats.rows.length === 0) {
+    throw new AppError(400, "Bad Request", [
+      {
+        field: "available_seats",
+        message: "Sold Out",
+      },
+    ]);
+  }
 
   const result = await pool.query(
     `
@@ -162,44 +153,32 @@ const cancelBookingsFromDB = async (bookingId: number, userId: number) => {
   );
 
   if (booking.rows.length === 0) {
-    throw {
-      statusCode: 404,
-      message: "Not Found",
-      errors: [
-        {
-          field: "booking",
-          message: "booking not found",
-        },
-      ],
-    };
+    throw new AppError(404, "Not Found", [
+      {
+        field: "booking",
+        message: "booking not found",
+      },
+    ]);
   }
 
   const bookinginfo = booking.rows[0];
 
-  if (bookinginfo.attendee_id !== userId) {
-    throw {
-      statusCode: 403,
-      message: "Forbidden",
-      errors: [
-        {
-          field: "attendee_id",
-          message: "booking belongs to another user",
-        },
-      ],
-    };
+  if (Number(bookinginfo.attendee_id) !== Number(userId)) {
+    throw new AppError(403, "Forbidden", [
+      {
+        field: "attendee_id",
+        message: "booking belongs to another user",
+      },
+    ]);
   }
 
   if (bookinginfo.status === "cancelled") {
-    throw {
-      statusCode: 409,
-      message: "Conflict",
-      errors: [
-        {
-          field: "status",
-          message: "already cancelled",
-        },
-      ],
-    };
+    throw new AppError(409, "Conflict", [
+      {
+        field: "status",
+        message: "already cancelled",
+      },
+    ]);
   }
 
   const event = await pool.query(
@@ -209,18 +188,22 @@ const cancelBookingsFromDB = async (bookingId: number, userId: number) => {
   `,
     [bookinginfo.event_id],
   );
+  if (event.rows.length === 0) {
+    throw new AppError(404, "Not Found", [
+      {
+        field: "event",
+        message: "event not found",
+      },
+    ]);
+  }
 
-  if (new Date(event.rows[0].data) < new Date()) {
-    throw {
-      statusCode: 400,
-      message: "Bad Request",
-      errors: [
-        {
-          field: "date",
-          message: "event already passed",
-        },
-      ],
-    };
+  if (new Date(event.rows[0].date) < new Date()) {
+    throw new AppError(400, "Bad Request", [
+      {
+        field: "date",
+        message: "event already passed",
+      },
+    ]);
   }
 
   const result = await pool.query(
@@ -228,11 +211,19 @@ const cancelBookingsFromDB = async (bookingId: number, userId: number) => {
     UPDATE bookings
     SET status = 'cancelled',
         updated_at = NOW()
-    WHERE id = $1
+    WHERE id = $1 AND status ='confirmed'
     RETURNING *
     `,
     [bookingId],
   );
+  if (result.rows.length === 0) {
+    throw new AppError(409, "Conflict", [
+      {
+        field: "status",
+        message: "Booking is already cancelled",
+      },
+    ]);
+  }
 
   await pool.query(
     `

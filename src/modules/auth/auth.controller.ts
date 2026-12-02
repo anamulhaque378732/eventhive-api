@@ -12,7 +12,7 @@ const createUser = async (req: Request, res: Response, next: NextFunction) => {
       statusCode: 201,
       success: true,
       message: "User registered successfully",
-      data: result.rows[0],
+      data: result,
     });
   } catch (error: any) {
     next(error);

@@ -1,23 +1,18 @@
 import bcrypt from "bcrypt";
 import { pool } from "../../config/db";
 import { jwtHelpers } from "../../utils/jwtHelpers";
-
-// create user
+import AppError from "../../utils/AppError";
 
 const createUserIntoDB = async (payload: any) => {
   const { name, email, password, role } = payload;
 
   if (!name || !email || !password) {
-    throw {
-      statusCode: 400,
-      message: "validation failure",
-      errors: [
-        {
-          field: "name, email, password",
-          message: "Name, Email and password is required",
-        },
-      ],
-    };
+    throw new AppError(400, "validation Error", [
+      {
+        field: "name, email, password",
+        message: "Name, Email and password is required",
+      },
+    ]);
   }
 
   const user = await pool.query(
@@ -28,16 +23,12 @@ const createUserIntoDB = async (payload: any) => {
   );
 
   if (user.rows.length > 0) {
-    throw {
-      statusCode: 409,
-      message: "Conflict",
-      errors: [
-        {
-          field: "email",
-          message: "email already registered",
-        },
-      ],
-    };
+    throw new AppError(409, "Conflict", [
+      {
+        field: "email",
+        message: "email already registered",
+      },
+    ]);
   }
 
   const hashPassword = await bcrypt.hash(password, 10);
@@ -51,10 +42,8 @@ const createUserIntoDB = async (payload: any) => {
 
   delete result.rows[0].password;
 
-  return result;
+  return result.rows[0];
 };
-
-// login user
 
 const loginUserIntoDB = async (payload: {
   email: string;
@@ -63,16 +52,12 @@ const loginUserIntoDB = async (payload: {
   const { email, password } = payload;
 
   if (!email || !password) {
-    throw {
-      statusCode: 400,
-      message: "validation failure",
-      errors: [
-        {
-          field: "email, password",
-          message: "email and password is required",
-        },
-      ],
-    };
+    throw new AppError(400, "validation Error", [
+      {
+        field: "email, password",
+        message: "email and password is required",
+      },
+    ]);
   }
 
   const user = await pool.query(
@@ -83,16 +68,12 @@ const loginUserIntoDB = async (payload: {
   );
 
   if (user.rows.length === 0) {
-    throw {
-      statusCode: 401,
-      message: "Unauthorized",
-      errors: [
-        {
-          field: "email, passowrd",
-          message: "invalid email or password",
-        },
-      ],
-    };
+    throw new AppError(401, "Unauthorized", [
+      {
+        field: "user",
+        message: "please type valid email password",
+      },
+    ]);
   }
   const validatePassword = await bcrypt.compare(
     password,
@@ -100,16 +81,12 @@ const loginUserIntoDB = async (payload: {
   );
 
   if (!validatePassword) {
-    throw {
-      statusCode: 401,
-      message: "Unauthorized",
-      errors: [
-        {
-          field: "email, passowrd",
-          message: "invalid email or password",
-        },
-      ],
-    };
+    throw new AppError(401, "Unauthorized", [
+      {
+        field: "email, passowrd",
+        message: "invalid email or password",
+      },
+    ]);
   }
 
   const token = jwtHelpers.genaratetoken({

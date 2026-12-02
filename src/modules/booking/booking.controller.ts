@@ -6,6 +6,7 @@ import {
 } from "express";
 import { bookingService } from "./booking.service";
 import sendResponse from "../../utils/sendResponse";
+import AppError from "../../utils/AppError";
 
 const {
   createBookingIntoDB,
@@ -16,16 +17,12 @@ const {
 const createBooking: RequestHandler = async (req, res, next: NextFunction) => {
   try {
     if (!req.user) {
-      throw {
-        statusCode: 401,
-        message: "Unauthorized user",
-        errors: [
-          {
-            field: "user",
-            message: "Unauthorized user",
-          },
-        ],
-      };
+      throw new AppError(401, "Unauthorized user", [
+        {
+          field: "user",
+          message: "Unauthorized user",
+        },
+      ]);
     }
     const result = await createBookingIntoDB(req.body, req.user.id);
     sendResponse(res, {
@@ -42,16 +39,12 @@ const createBooking: RequestHandler = async (req, res, next: NextFunction) => {
 const getBookings = async (req: Request, res: Response, next: NextFunction) => {
   try {
     if (!req.user) {
-      throw {
-        statusCode: 401,
-        message: "Unauthorized user",
-        errors: [
-          {
-            field: "user",
-            message: "Unauthorized user",
-          },
-        ],
-      };
+      throw new AppError(401, "Unauthorized user", [
+        {
+          field: "user",
+          message: "Unauthorized user",
+        },
+      ]);
     }
 
     const result = await getBookingsForUserIdFromDB(req.user.id);
@@ -70,31 +63,23 @@ const getBookings = async (req: Request, res: Response, next: NextFunction) => {
 const cancelBooking: RequestHandler = async (req, res, next: NextFunction) => {
   try {
     if (!req.user) {
-      throw {
-        statusCode: 401,
-        message: "Unauthorized user",
-        errors: [
-          {
-            field: "user",
-            message: "Unauthorized user",
-          },
-        ],
-      };
+      throw new AppError(401, "Unauthorized", [
+        {
+          field: "user",
+          message: "Unauthorized user",
+        },
+      ]);
     }
 
     const bookingId = Number(req.params.id);
 
     if (!Number.isInteger(bookingId) || bookingId <= 0) {
-      throw {
-        statusCode: 400,
-        message: "Invalid booking ID",
-        errors: [
-          {
-            field: "booking id",
-            message: "Invalid booking ID",
-          },
-        ],
-      };
+      throw new AppError(400, "Bad Request", [
+        {
+          field: "booking id",
+          message: "Invalid booking ID",
+        },
+      ]);
     }
 
     const result = await cancelBookingsFromDB(bookingId, Number(req.user.id));

@@ -5,7 +5,9 @@ import { bookingController } from "./booking.controller";
 const router = Router();
 
 const { verifyToken, authorizedRole } = authMiddleware;
+
 const { createBooking, getBookings, cancelBooking } = bookingController;
+
 router.post(
   "/",
   verifyToken,
@@ -14,6 +16,7 @@ router.post(
 );
 
 router.get("/", verifyToken, getBookings);
+
 router.patch("/:id/cancel", verifyToken, cancelBooking);
 
 export const bookingRouter = router;

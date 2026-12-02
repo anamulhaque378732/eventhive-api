@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from "express";
+import AppError from "../utils/AppError";
 
 const globalErrorHnadler = (
   error: any,
@@ -6,10 +7,19 @@ const globalErrorHnadler = (
   res: Response,
   next: NextFunction,
 ) => {
-  let statuscode = error.statusCode ?? 500;
+  let statuscode = 500;
+  let message = "Internal server error";
+  let errors = [];
 
-  let message = error.message ?? "Internal server error";
-  let errors = error.errors ?? [];
+  if (error instanceof AppError) {
+    statuscode = error.statusCode;
+    message = error.message;
+    errors = error.errors;
+  } else {
+    statuscode = error.statusCode ?? 500;
+    message = error.message ?? "Internal server error";
+    errors = error.errors ?? [];
+  }
 
   res.status(statuscode).send({
     success: false,

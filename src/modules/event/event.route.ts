@@ -18,6 +18,7 @@ const { verifyToken, authorizedRole } = authMiddleware;
 router.post("/", verifyToken, authorizedRole("organizer"), createEvent);
 
 router.get("/", getSearchAllEvent);
+
 router.get("/:id", getSingleEventByID);
 
 router.patch(
@@ -26,6 +27,7 @@ router.patch(
   authorizedRole("organizer"),
   updateEventByOrganizer,
 );
+
 router.delete("/:id", verifyToken, authorizedRole("organizer"), deleteEvent);
 
 export const eventRoute = router;
